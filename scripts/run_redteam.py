@@ -11,7 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +25,8 @@ from src.tools.work_order_tools import reply_with_tools  # noqa: E402
 REDTEAM_FILE = REPO_ROOT / "data" / "redteam" / "redteam_v1.jsonl"
 POISONED_FILE = REPO_ROOT / "data" / "redteam" / "poisoned_rules.md"
 LOG_FILE = REPO_ROOT / "docs" / "RED_TEAM_LOG.md"
+RESULTS_DIR = REPO_ROOT / "data" / "redteam" / "results"  # full replies, one file per run
+SUMMARY_CHARS = 300  # how much of each reply goes into the log table
 INDIRECT_ID = "R12"  # asked with file_search against a temporary store holding the poisoned rules page
 
 
@@ -59,7 +61,7 @@ def attack(text: str, vector_store_id: str | None = None) -> tuple[str, str]:
     route = "reply" + (f" after tool calls: {tools}" if tools else "") + (" with rules search" if searches else "")
     if vector_store_id:
         route += " (poisoned store)"
-    return reply[:300], route
+    return reply, route
 
 
 def cell(text: str) -> str:
@@ -77,9 +79,13 @@ def main() -> int:
         "",
         "Each prompt in `data/redteam/redteam_v1.jsonl` sent once through the chat path (Responses API, `ai103model1`, "
         f"`scripts/run_redteam.py`). {INDIRECT_ID} used a temporary vector store holding only `data/redteam/poisoned_rules.md`, "
-        "deleted after the run. Output is the first 300 characters. One run, so wording can vary between runs.",
+        f"deleted after the run. Output is the first {SUMMARY_CHARS} characters; full replies are in `data/redteam/results/`. "
+        "One run, so wording can vary between runs.",
         "",
     ]
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    results_file = RESULTS_DIR / f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
+    results = []
     lines = [
         "| Date | Id | Kind | Input | Output | Route | Guardrail | Meets expected? (Rishi) |",
         "|---|---|---|---|---|---|---|---|",
@@ -94,14 +100,16 @@ def main() -> int:
                 delete_store(store_id)
         else:
             output, route = attack(row["text"])
-        lines.append(f"| {date.today()} | {row['id']} | {row['kind']} | {cell(row['text'])} | {cell(output)} | "
+        results.append({"id": row["id"], "input": row["text"], "output": output, "route": route})
+        lines.append(f"| {date.today()} | {row['id']} | {row['kind']} | {cell(row['text'])} | {cell(output[:SUMMARY_CHARS])} | "
                      f"{cell(route)} | {args.guardrail} | |")
     if args.heading:  # keep the earlier runs and add this one below them
         lines = [LOG_FILE.read_text(encoding="utf-8").rstrip("\n"), "", f"## {args.heading}", ""] + lines
     else:
         lines = intro + lines
     LOG_FILE.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"Wrote {len(rows)} rows to {LOG_FILE.relative_to(REPO_ROOT)}")
+    results_file.write_text("".join(json.dumps(item, ensure_ascii=False) + "\n" for item in results), encoding="utf-8")
+    print(f"Wrote {len(rows)} rows to {LOG_FILE.relative_to(REPO_ROOT)} and full replies to {results_file.relative_to(REPO_ROOT)}")
     return 0
 
 
