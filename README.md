@@ -11,10 +11,18 @@ Residents report leaks, AC faults and noise through calls, chat apps, email and 
 
 ## What it does now
 
-- v0.2: a resident chats with the service desk over several turns through a model deployed in Microsoft Foundry; each reply streams in and shows the input tokens for that turn, and a ticket preview card beside the chat (category, urgency, unit, summary) updates after every reply.
-- v0.2 (S03): the assistant can check a unit exists (it never reveals who lives there) and raise a real ticket in a mock work-order system (SQLite, 5 invented buildings, 60 units, each unit identified by its building and unit number). The app checks every argument before anything is written, and each reply lists its tool calls in a "Tool calls" panel. Replies no longer stream while tools are in use.
+- v0.2: a resident chats with the service desk over several turns through a model deployed in Microsoft Foundry; each reply arrives whole, not streamed (every turn goes through the tool loop, so the app may run functions between model calls), and shows the input tokens for that turn, and a ticket preview card beside the chat (category, urgency, building, unit number, summary since S04) updates after every reply.
+- v0.2 (S03): the assistant can check a unit exists (it never reveals who lives there) and raise a real ticket in a mock work-order system (SQLite, 5 invented buildings, 60 units, each unit identified by its building and unit number). The app checks every argument before anything is written, and each reply lists its tool calls in a "Tool calls" panel.
 - v0.2 (S03): community-rules and repair-time questions are answered from two synthetic documents (`data/rules/`) through file_search, and each reply shows the queries and retrieved passages with their scores in a "Rules searched" panel. Rules search is off until `VECTOR_STORE_ID` is set (run `python scripts/setup_rules_store.py`).
 - v0.2 (S03): a "Manager question" box in the sidebar (demo, no sign-in yet) answers questions over the synthetic tickets with code_interpreter, shows the Python the model ran, and for the built-in test question shows the true values computed in plain pandas beside it.
+- v0.2 (S04): triage prompt v2 reads one shared triage policy (`src/intelligence/triage_policy.md`), also used by the chat and the ticket card; on ai103model1 it scored 17 of 20 on a held-out set against 15 for v1 (16 against 15 on the S01 answer key), at about 4.7 times the input tokens (`docs/EVAL_COMPARISON.md`). The deployment runs behind a custom guardrail, contoso-strict; when it blocks a message or cuts a reply, the resident sees a plain fallback message instead of an error. The red-team log holds 14 prompts run through the chat path plus three owner tests in the real app (`docs/RED_TEAM_LOG.md`, `python scripts/run_redteam.py --guardrail contoso-strict`), and the harms map lists 11 harms with their status (`docs/HARMS_MAP.md`).
+
+## Known limits
+
+- No sign-in: the assistant cannot tell who is asking, and the manager question box is open to anyone using the app.
+- No emergency alert: in an emergency the assistant can only talk; it alerts nobody at Contoso or the building (harms H10 and H11, open).
+- No approved contact list: there is no client-kept list of helplines, security desk or on-call contacts, so the assistant gives no emergency numbers (harms H10 and H11, open).
+- Other open and partly mitigated harms, and the accepted R14 instruction leak, are listed in `docs/HARMS_MAP.md` and `docs/RELEASE_v0.2.md`.
 
 ## Roadmap
 
