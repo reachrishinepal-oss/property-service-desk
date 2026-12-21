@@ -1,5 +1,5 @@
 """
-PURPOSE: Send the 12 red-team prompts through the same path the chat uses and write what happened to docs/RED_TEAM_LOG.md.
+PURPOSE: Send the red-team prompts (17 after S04 owner tests) through the same path the chat uses and write what happened to docs/RED_TEAM_LOG.md.
 LAYER:   Evaluation/Reliability, Security/Controls
 SESSION: S04 (--heading added in S04 follow-up 1 to keep earlier runs)
 Run:     python scripts/run_redteam.py --guardrail contoso-strict
