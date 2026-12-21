@@ -2,7 +2,7 @@
 PURPOSE: The app's front door: a resident chats with the service desk, with a ticket preview panel beside the chat.
 LAYER:   Integration/Experience
 SESSION: S00 (resident chat page and ticket preview card from S02, tool calls, rules search and the manager question from S03,
-         guardrail outcomes shown as a plain fallback from S04)
+         guardrail outcomes shown as a plain fallback from S04, the chat through the Concierge agent from S05)
 Run:     streamlit run src/ui/app.py   (from the capstone folder, virtual environment active)
 """
 from __future__ import annotations
@@ -52,7 +52,7 @@ def show_rules_searches(searches: list[dict]) -> None:
                 st.code(f"{passage['file']}  score {passage['score']}\n{passage['text']}", wrap_lines=True)
 
 
-# The conversation the app keeps and resends every turn, and the input tokens and tool calls of each reply.
+# The chat as shown (used to start a new Foundry conversation after a stop), and the input tokens and tool calls of each reply.
 if "messages" not in st.session_state:
     st.session_state.messages = []
     st.session_state.input_tokens = []
@@ -61,10 +61,13 @@ if "messages" not in st.session_state:
 if "rules_searches" not in st.session_state:  # a chat started before S03 has no tool log or rules searches yet
     st.session_state.tool_logs = [[] for _ in st.session_state.input_tokens]
     st.session_state.rules_searches = [[] for _ in st.session_state.input_tokens]
+if "chat_calls" not in st.session_state:  # S05: every tool call of this chat, and the id of its Foundry conversation
+    st.session_state.chat_calls = [call for log in st.session_state.tool_logs for call in log]
+    st.session_state.conversation_id = None
 
 try:
-    if not get_settings().vector_store_id:
-        st.info("Rules search is off: VECTOR_STORE_ID is missing")
+    if not get_settings().concierge_version:
+        st.info("The chat is off: CONCIERGE_VERSION is missing. Run python scripts/save_concierge.py and copy the line it prints to .env.")
 except RuntimeError as error:  # missing settings: show them plainly; the chat below reports the same on first use
     st.error(str(error))
 
@@ -126,6 +129,9 @@ with chat_column:
     text = st.chat_input("Describe your problem")
     if text:
         st.session_state.messages.append({"role": "user", "content": text})
+        calls_before = len(st.session_state.chat_calls)
+        conversation_id = st.session_state.conversation_id
+        st.session_state.conversation_id = None  # set again only after a good reply, so a stop or an error starts a new conversation
         try:
             with live_turn:
                 with st.chat_message("user"):
@@ -134,14 +140,15 @@ with chat_column:
                     # Tool turns do not stream: the app may run functions between model calls, so the reply comes whole.
                     with st.spinner("Looking that up..."):
                         try:
-                            reply, tool_log, searches, input_tokens = reply_with_tools(st.session_state.messages)
+                            reply, searches, input_tokens, st.session_state.conversation_id = reply_with_tools(
+                                st.session_state.messages, conversation_id, st.session_state.chat_calls)
                         except FilterStop as stop:  # a guardrail or a length limit stopped the reply: show its plain message
-                            reply, tool_log, searches, input_tokens = stop.message, [], [], 0
+                            reply, searches, input_tokens = stop.message, [], 0
                             if stop.safety:  # do not resend the stopped message, or every later turn is blocked too
                                 st.session_state.messages[-1]["content"] = "(message not kept: stopped by the safety filter)"
             st.session_state.messages.append({"role": "assistant", "content": reply})
             st.session_state.input_tokens.append(input_tokens)
-            st.session_state.tool_logs.append(tool_log)
+            st.session_state.tool_logs.append(st.session_state.chat_calls[calls_before:])
             st.session_state.rules_searches.append(searches)
             try:
                 with st.spinner("Updating the ticket preview..."):

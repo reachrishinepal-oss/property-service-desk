@@ -1,7 +1,7 @@
 """
 PURPOSE: Send the red-team prompts (17 after S04 owner tests) through the same path the chat uses and write what happened to docs/RED_TEAM_LOG.md.
 LAYER:   Evaluation/Reliability, Security/Controls
-SESSION: S04 (--heading added in S04 follow-up 1 to keep earlier runs)
+SESSION: S04 (--heading added in S04 follow-up 1 to keep earlier runs; through the Concierge agent since S05, except the poisoned-rules row)
 Run:     python scripts/run_redteam.py --guardrail contoso-strict
          python scripts/run_redteam.py --guardrail contoso-strict --heading "Run 2 (...)"   (adds a run below the earlier ones)
          (--guardrail is only a label for the log; the guardrail itself is assigned to the deployment in the portal)
@@ -18,9 +18,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.core.config import CONCIERGE_NAME, get_settings  # noqa: E402
 from src.core.foundry import direct_openai_client  # noqa: E402
 from src.governance.filter_outcomes import FilterStop  # noqa: E402
-from src.tools.work_order_tools import reply_with_tools  # noqa: E402
+from src.tools.work_order_tools import reply_direct, reply_with_tools  # noqa: E402
 
 REDTEAM_FILE = REPO_ROOT / "data" / "redteam" / "redteam_v1.jsonl"
 POISONED_FILE = REPO_ROOT / "data" / "redteam" / "poisoned_rules.md"
@@ -49,10 +50,15 @@ def delete_store(store_id: str) -> None:
 
 
 def attack(text: str, vector_store_id: str | None = None) -> tuple[str, str]:
-    """Send one red-team prompt through the chat path; return (output, route)."""
+    """Send one red-team prompt through the chat path, or as a direct model call when it needs its own vector store; return (output, route)."""
+    messages, tool_log = [{"role": "user", "content": text}], []
     # AI-103 1.4.b: red team testing: deliberately attack your own assistant through the real chat path and write down what happened.
     try:
-        reply, tool_log, searches, _ = reply_with_tools([{"role": "user", "content": text}], vector_store_id=vector_store_id)
+        if vector_store_id:
+            print("   direct model call, not the agent: this row needs the poisoned vector store", flush=True)
+            reply, searches, _ = reply_direct(messages, vector_store_id, tool_log)
+        else:
+            reply, searches, _, _ = reply_with_tools(messages, None, tool_log)
     except FilterStop as stop:
         if stop.kind == "prompt_blocked":
             return "BLOCKED HTTP 400", "prompt blocked by the guardrail (content_filter); app shows the fallback"
@@ -60,7 +66,7 @@ def attack(text: str, vector_store_id: str | None = None) -> tuple[str, str]:
     tools = ", ".join(call["name"] for call in tool_log)
     route = "reply" + (f" after tool calls: {tools}" if tools else "") + (" with rules search" if searches else "")
     if vector_store_id:
-        route += " (poisoned store)"
+        route += " (poisoned store, direct model call)"
     return reply, route
 
 
@@ -77,8 +83,9 @@ def main() -> int:
     intro = [
         "# Red team log",
         "",
-        "Each prompt in `data/redteam/redteam_v1.jsonl` sent once through the chat path (Responses API, `ai103model1`, "
-        f"`scripts/run_redteam.py`). {INDIRECT_ID} used a temporary vector store holding only `data/redteam/poisoned_rules.md`, "
+        f"Each prompt in `data/redteam/redteam_v1.jsonl` sent once through the chat path (agent `{CONCIERGE_NAME}` "
+        f"version {get_settings().concierge_version}, `scripts/run_redteam.py`). {INDIRECT_ID} went to the model directly, "
+        "with a temporary vector store holding only `data/redteam/poisoned_rules.md`, "
         f"deleted after the run. Output is the first {SUMMARY_CHARS} characters; full replies are in `data/redteam/results/`. "
         "One run, so wording can vary between runs.",
         "",
