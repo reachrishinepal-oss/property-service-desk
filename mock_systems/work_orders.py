@@ -1,7 +1,7 @@
 """
 PURPOSE: A mock work-order system in SQLite: buildings, units, residents and tickets, all invented.
 LAYER:   Data/Knowledge (a stand-in for the property manager's real system)
-SESSION: S03
+SESSION: S03 (simulated alerts added in S05)
 """
 from __future__ import annotations
 
@@ -116,6 +116,17 @@ def insert_ticket(building: str, unit_number: str, category: str, urgency: str, 
             " VALUES (?, ?, ?, ?, ?, 'open', ?)",
             (building, unit_number, category, urgency, summary, datetime.now().isoformat(timespec="seconds")))
     return cursor.lastrowid
+
+
+def insert_alerts(recipients: tuple[str, ...], hazard: str, building: str, unit_number: str, summary: str) -> None:
+    """Write one simulated alert per recipient in one transaction, so all of them are alerted or none is."""
+    now = datetime.now().isoformat(timespec="seconds")
+    with connect() as db:
+        # Created here, not in SCHEMA, so a database seeded before S05 gets the table too.
+        db.execute("CREATE TABLE IF NOT EXISTS alerts (id INTEGER PRIMARY KEY AUTOINCREMENT, recipient TEXT NOT NULL,"
+                   " hazard TEXT NOT NULL, building TEXT NOT NULL, unit_number TEXT NOT NULL, summary TEXT NOT NULL, created_at TEXT NOT NULL)")
+        db.executemany("INSERT INTO alerts (recipient, hazard, building, unit_number, summary, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                       [(recipient, hazard, building, unit_number, summary, now) for recipient in recipients])
 
 
 def read_tickets() -> list[dict]:

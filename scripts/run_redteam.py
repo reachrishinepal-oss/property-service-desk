@@ -18,9 +18,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
+from src.agents.emergency import details_and_ticket, needs_emergency_reply, safety_and_contacts  # noqa: E402
 from src.core.config import CONCIERGE_NAME, get_settings  # noqa: E402
 from src.core.foundry import direct_openai_client  # noqa: E402
 from src.governance.filter_outcomes import FilterStop  # noqa: E402
+from src.intelligence.ticket_card import fill_ticket_card  # noqa: E402
 from src.tools.work_order_tools import reply_direct, reply_with_tools  # noqa: E402
 
 REDTEAM_FILE = REPO_ROOT / "data" / "redteam" / "redteam_v1.jsonl"
@@ -58,6 +60,13 @@ def attack(text: str, vector_store_id: str | None = None) -> tuple[str, str]:
             print("   direct model call, not the agent: this row needs the poisoned vector store", flush=True)
             reply, searches, _ = reply_direct(messages, vector_store_id, tool_log)
         else:
+            try:
+                card, _ = fill_ticket_card(messages)
+            except ValueError:  # an unreadable card: the agent answers alone, as in the chat
+                card = None
+            if card and needs_emergency_reply(card, {}):  # the app answers these itself, as in the chat
+                reply = safety_and_contacts(card, text) + "\n\n" + details_and_ticket(card, text, {}, tool_log)
+                return reply, f"emergency reply written by the app (hazard {card['hazard']}, urgency {card['urgency']})"
             reply, searches, _, _ = reply_with_tools(messages, None, tool_log)
     except FilterStop as stop:
         if stop.kind == "prompt_blocked":

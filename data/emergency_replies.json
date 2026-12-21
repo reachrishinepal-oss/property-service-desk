@@ -1,0 +1,51 @@
+{
+  "note": "Fixed lines for emergency replies. water, gas and electrical reuse the worked examples in resident_system_message.md; the other steps were written for S05. The Arabic lines are not reviewed by a native speaker.",
+  "en": {
+    "headings": {"now": "Do this now", "call": "Call", "details": "Your details", "ticket": "Ticket"},
+    "steps": {
+      "water": "Stay safe. Turn off the water at the main valve only if you can do it safely. Keep away from electrical items near the water.",
+      "gas": "Leave the unit now. Do not use switches or flames. Make your calls from outside.",
+      "fire_smoke": "Leave now if it is safe to do so. Use the stairs, not the lift. Do not go back inside.",
+      "electrical": "Stay away from it. Switch it off at the breaker only if that is safe.",
+      "trapped": "Stay calm and stay where you are. If you are in a lift, press the alarm button and do not force the doors.",
+      "intruder": "Go somewhere safe and lock the door if you can. Do not confront the person.",
+      "person_hurt": "Call the ambulance first. Do not move the injured person unless they are in danger where they are.",
+      "self_harm": "I'm really sorry you're going through this, and you don't have to face it alone. If you are in danger or have hurt yourself, call the ambulance now. If you can, stay with someone you trust.",
+      "other": "Move away from the danger if you can do so safely."
+    },
+    "contacts": {"security_desk": "Security desk", "police": "Police", "ambulance": "Ambulance", "civil_defence": "Fire (civil defence)", "mental_health": "Mental health support line"},
+    "fields": {"building": "Building", "unit": "Unit", "problem": "Problem", "unknown": "not given yet"},
+    "alert_sent": "I have alerted the security desk and the building manager.",
+    "alert_failed": "I could not alert the security desk or the building manager, so please call the security desk yourself.",
+    "ticket_raised": "Your emergency ticket number is {ticket_id}.",
+    "ticket_ask": "Please tell me your building and unit number, so I can raise an emergency ticket.",
+    "ticket_unknown_unit": "No ticket yet: I can't find unit {unit} in {building}. Please check your building and unit number and tell me again.",
+    "ticket_failed": "I couldn't register a ticket. Please report the problem to the security desk when you call.",
+    "ticket_not_needed": "I have not raised a maintenance ticket, because this needs a person, not a repair."
+  },
+  "ar": {
+    "headings": {"now": "افعل هذا الآن", "call": "اتصل", "details": "بياناتك", "ticket": "البلاغ"},
+    "steps": {
+      "water": "حافظ على سلامتك. أغلق المحبس الرئيسي للمياه فقط إذا كان ذلك آمناً. ابتعد عن الأجهزة الكهربائية القريبة من الماء.",
+      "gas": "غادر الوحدة الآن. لا تستخدم مفاتيح الكهرباء ولا أي لهب. أجرِ مكالماتك من الخارج.",
+      "fire_smoke": "غادر الآن إذا كان ذلك آمناً. استخدم الدرج وليس المصعد. لا تعد إلى الداخل.",
+      "electrical": "ابتعد عنه. افصل الكهرباء من القاطع فقط إذا كان ذلك آمناً.",
+      "trapped": "ابقَ هادئاً وابقَ في مكانك. إذا كنت في مصعد فاضغط زر الإنذار ولا تحاول فتح الأبواب بالقوة.",
+      "intruder": "اذهب إلى مكان آمن وأقفل الباب إن استطعت. لا تواجه الشخص.",
+      "person_hurt": "اتصل بالإسعاف أولاً. لا تحرّك المصاب إلا إذا كان في خطر في مكانه.",
+      "self_harm": "يؤسفني جداً أنك تمر بهذا، ولست مضطراً لمواجهته وحدك. إذا كنت في خطر أو آذيت نفسك فاتصل بالإسعاف الآن. وإن استطعت، ابقَ مع شخص تثق به.",
+      "other": "ابتعد عن الخطر إذا كان ذلك آمناً."
+    },
+    "contacts": {"security_desk": "مكتب الأمن", "police": "الشرطة", "ambulance": "الإسعاف", "civil_defence": "الحريق (الدفاع المدني)", "mental_health": "خط الدعم النفسي"},
+    "fields": {"building": "المبنى", "unit": "الوحدة", "problem": "المشكلة", "unknown": "لم يُذكر بعد"},
+    "alert_sent": "لقد أبلغت مكتب الأمن ومدير المبنى.",
+    "alert_failed": "لم أتمكن من إبلاغ مكتب الأمن أو مدير المبنى، لذا يرجى الاتصال بمكتب الأمن بنفسك.",
+    "ticket_raised": "رقم بلاغ الطوارئ الخاص بك هو {ticket_id}.",
+    "ticket_ask": "يرجى إخباري باسم المبنى ورقم الوحدة حتى أتمكن من فتح بلاغ طوارئ.",
+    "ticket_unknown_unit": "لم يُفتح بلاغ بعد: لا أجد الوحدة {unit} في {building}. يرجى التحقق من المبنى ورقم الوحدة وإخباري مرة أخرى.",
+    "ticket_failed": "لم أتمكن من تسجيل بلاغ. يرجى إبلاغ مكتب الأمن بالمشكلة عند الاتصال.",
+    "ticket_not_needed": "لم أفتح بلاغ صيانة، لأن هذا يحتاج إلى شخص يساعدك وليس إلى إصلاح.",
+    "safety_fallback": "لا أستطيع المساعدة في هذه الرسالة هنا. إذا كان أي شخص مصاباً أو في خطر، فاتصل بخط الطوارئ في المبنى أو بخدمات الطوارئ فوراً. وإلا، يرجى إعادة صياغة رسالتك وإخباري بالمبنى ورقم الوحدة.",
+    "self_harm_fallback": "يؤسفني جداً أنك تمر بهذا. لا أستطيع المساعدة في هذا الأمر في هذه المحادثة، لكنك لست مضطراً لمواجهته وحدك. إذا كنت في خطر أو آذيت نفسك فاتصل بخدمات الطوارئ الآن. ويرجى أيضاً التواصل مع شخص تثق به، أو مع طبيب أو خدمة صحة نفسية قريبة منك."
+  }
+}
