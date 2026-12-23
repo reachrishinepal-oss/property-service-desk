@@ -1,18 +1,18 @@
 # Build rules for this repository
 
-For Claude Code in VS Code and for the AI103 Agent (Rishi's course tutor). Read this before writing any code here.
+For Claude Code in VS Code and for the AI103 Agent (the course tutor). Read this before writing any code here.
 
 ## What this is
 
 Property Service Desk (working name): an AI service desk for Contoso Living, a fictional property manager in Dubai. Residents report problems by chat, voice, call, photo or video in Arabic or English; agents triage, check the lease, raise and approve work orders, dispatch contractors and reply.
 
-It is also the capstone of Rishi's AI-103 course. Every feature exercises an exam skill. The course plan lives outside this repo in `../course/` (`PLAN.md`, `CAPSTONE.md`, `EXAM_MAP.md`), and the current lesson page is in `../lessons/`; read that page before building.
+It is also the capstone of the owner's AI-103 course. Every feature exercises an exam skill. The course plan lives outside this repo in `../course/` (`PLAN.md`, `CAPSTONE.md`, `EXAM_MAP.md`), and the current lesson page is in `../lessons/`; read that page before building.
 
-## How Rishi uses you
+## How the product owner uses you
 
-Rishi is the product owner and solution designer; you are the developer. Each lesson of his course teaches one Microsoft Learn module and then applies it here. For some lessons you receive one short request for a product change, taken from the lesson page and sent by Rishi. It asks for one block of code: the same block he has just read on that page.
+The product owner is also the solution designer; you are the developer. Each lesson of his course teaches one Microsoft Learn module and then applies it here. For some lessons you receive one short request for a product change, taken from the lesson page and sent by the owner. It asks for one block of code: the same block he has just read on that page.
 
-You write all of the product code, including the AI calls: Foundry and Azure SDK clients, model and agent calls, prompts, tool schemas, retrieval, evaluations and safety settings. Rishi runs the result, tests it and tries to break it. He does not write or fill in code, and you never ask him what a line of code should be. He is learning each AI-103 concept by seeing the lines that carry it, so make those lines easy to find and easy to read.
+You write all of the product code, including the AI calls: Foundry and Azure SDK clients, model and agent calls, prompts, tool schemas, retrieval, evaluations and safety settings. The owner runs the result, tests it and tries to break it. He does not write or fill in code, and you never ask him what a line of code should be. He is learning each AI-103 concept by seeing the lines that carry it, so make those lines easy to find and easy to read.
 
 ## Rules
 
@@ -20,19 +20,19 @@ You write all of the product code, including the AI calls: Foundry and Azure SDK
 - **Use the approach he names.** If he says gpt-4.1-mini, keyless sign-in, the project endpoint or hybrid search, use exactly that; don't swap in your own preference. If his instruction leaves a real design choice open (which service, model, parameter or approach), ask him one plain question before building rather than choosing silently.
 - **Setup and Azure are his.** Never edit `.env`, create or change Azure or Foundry resources, assign roles or run `az` commands that change anything. When something is missing (an endpoint, a deployment, a role), tell him exactly what is needed and where in the portal, and wait.
 - **Tag every AI-103 concept in the code.** Directly above each piece of code that uses an exam skill, add one comment line: `# AI-103 <skill id>: <what this does and why, in plain English>`, for example `# AI-103 1.3.d: sign in with your Azure identity (no API key); the Foundry User role allows the call`. Skill IDs come from `../course/EXAM_MAP.md`. Keep each such piece in one clearly named function so it can be pointed at.
-- **Readable over clever.** Plain functions, clear names, short files. Rishi reads code at the level of "what does this function do", not line by line.
-- **Finish every change with a short plain-English summary,** about 10 lines at most. The tutor reads the repository directly, so the summary is for Rishi. Name each concept the way the lesson page does (`../lessons/`), so one idea keeps one name across the course:
+- **Readable over clever.** Plain functions, clear names, short files. The owner reads code at the level of "what does this function do", not line by line.
+- **Finish every change with a short plain-English summary,** about 10 lines at most. The tutor reads the repository directly, so the summary is for the owner. Name each concept the way the lesson page does (`../lessons/`), so one idea keeps one name across the course:
   1. What it does now, in two sentences a client would understand.
   2. The lines that carry each AI-103 concept: skill ID, file and function, then the lines themselves in a code block (about ten lines per concept at most).
   3. How to run it, and two or three things to try.
   4. Anything the brief left open that you decided yourself.
   5. The commits you made, and whether the branch is pushed.
-- Older functions keep Rishi's `Steps:`, `Decision:` and `Predict:` comments under their `# AI-103` tag; leave them as they are.
+- Older functions keep the owner's `Steps:`, `Decision:` and `Predict:` comments under their `# AI-103` tag; leave them as they are.
 - The app must keep running while a feature is half-built: catch errors at the UI edge and show a plain message.
 
 ## Lesson scripts (`scripts/lessonNN_*.py`, and the older `scripts/try_*.py`)
 
-An experiment is a small script Rishi runs to see one AI-103 concept work on his own Foundry project, usually with the alternative beside it. The course tutor writes these files directly, together with `scripts/lab_helpers.py`. Leave them as they are unless a brief asks for a change, never import them from product code, and commit them when a brief says so. If a brief does ask you to write or fix one, keep to its shape:
+An experiment is a small script the owner runs to see one AI-103 concept work on his own Foundry project, usually with the alternative beside it. The course tutor writes these files directly, together with `scripts/lab_helpers.py`. Leave them as they are unless a brief asks for a change, never import them from product code, and commit them when a brief says so. If a brief does ask you to write or fix one, keep to its shape:
 
 - One file of about 40 lines, run with `python scripts/try_<concept>.py` from the `capstone` folder.
 - The one to three settings worth changing sit at the top as plainly named constants under a `# Try changing:` comment.
