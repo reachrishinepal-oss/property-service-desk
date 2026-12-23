@@ -2,7 +2,7 @@
 PURPOSE: The app's front door: a resident chats with the service desk, with a ticket preview panel beside the chat.
 LAYER:   Integration/Experience
 SESSION: S00 (resident chat page and ticket preview card from S02, tool calls, rules search and the manager question from S03,
-         guardrail outcomes shown as a plain fallback from S04)
+         guardrail outcomes shown as a plain fallback from S04, the chat through the Concierge agent and emergency replies from S05)
 Run:     streamlit run src/ui/app.py   (from the capstone folder, virtual environment active)
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ if str(REPO_ROOT) not in sys.path:
 
 import streamlit as st  # noqa: E402
 
+from src.agents.emergency import details_and_ticket, needs_emergency_reply, safety_and_contacts, stopped_reply  # noqa: E402
 from src.core.config import get_settings  # noqa: E402
 from src.governance.filter_outcomes import FilterStop  # noqa: E402
 
@@ -52,7 +53,26 @@ def show_rules_searches(searches: list[dict]) -> None:
                 st.code(f"{passage['file']}  score {passage['score']}\n{passage['text']}", wrap_lines=True)
 
 
-# The conversation the app keeps and resends every turn, and the input tokens and tool calls of each reply.
+def update_card() -> dict | None:
+    """Read the chat into the ticket card before the agent is called. None if that failed: the agent then answers alone.
+
+    A safety stop is passed on, because the resident's message itself was stopped."""
+    st.session_state.card_failed, st.session_state.card_note = True, None
+    try:
+        card, st.session_state.card_tokens = fill_ticket_card(st.session_state.messages)
+    except FilterStop as stop:
+        if stop.safety:
+            st.session_state.card_note = "The card was not updated: the safety filter stopped this message."
+            raise
+        return None
+    except Exception as error:  # only the card misses this turn, and the earlier card stays
+        print(f"[card] not updated: {type(error).__name__}: {error}")
+        return None
+    st.session_state.card, st.session_state.card_failed = card, False
+    return card
+
+
+# The chat as shown (used to start a new Foundry conversation after a stop), and the input tokens and tool calls of each reply.
 if "messages" not in st.session_state:
     st.session_state.messages = []
     st.session_state.input_tokens = []
@@ -61,10 +81,15 @@ if "messages" not in st.session_state:
 if "rules_searches" not in st.session_state:  # a chat started before S03 has no tool log or rules searches yet
     st.session_state.tool_logs = [[] for _ in st.session_state.input_tokens]
     st.session_state.rules_searches = [[] for _ in st.session_state.input_tokens]
+if "chat_calls" not in st.session_state:  # S05: every tool call of this chat, and the id of its Foundry conversation
+    st.session_state.chat_calls = [call for log in st.session_state.tool_logs for call in log]
+    st.session_state.conversation_id = None
+if "handled" not in st.session_state:  # S05: the emergencies this chat has already answered, one entry per hazard
+    st.session_state.handled = {}
 
 try:
-    if not get_settings().vector_store_id:
-        st.info("Rules search is off: VECTOR_STORE_ID is missing")
+    if not get_settings().concierge_version:
+        st.info("The chat is off: CONCIERGE_VERSION is missing. Run python scripts/save_concierge.py and copy the line it prints to .env.")
 except RuntimeError as error:  # missing settings: show them plainly; the chat below reports the same on first use
     st.error(str(error))
 
@@ -98,13 +123,13 @@ with ticket_column:
     card = st.session_state.get("card")
     if card:
         st.markdown(
-            f"**Category:** {card['category']}  \n**Urgency:** {card['urgency']}  \n"
+            f"**Category:** {card['category']}  \n**Urgency:** {card['urgency']}  \n**Hazard:** {card.get('hazard', 'none')}  \n"
             f"**Building:** {card.get('building', 'unknown')}  \n**Unit number:** {card.get('unit_number', card.get('unit'))}  \n"
             f"**Summary:** {card['summary']}"
         )
         st.caption(f"Input tokens for the card: {st.session_state.card_tokens}")
     else:
-        st.caption("The triage card appears after the first reply.")
+        st.caption("The triage card appears after the first message.")
     if st.session_state.get("card_failed"):
         st.caption(st.session_state.get("card_note") or "The card was not updated this turn.")
 
@@ -126,35 +151,35 @@ with chat_column:
     text = st.chat_input("Describe your problem")
     if text:
         st.session_state.messages.append({"role": "user", "content": text})
+        calls_before = len(st.session_state.chat_calls)
+        conversation_id = st.session_state.conversation_id
+        st.session_state.conversation_id = None  # set again only after a good reply, so a stop or an error starts a new conversation
         try:
             with live_turn:
                 with st.chat_message("user"):
                     st.write(text)
                 with st.chat_message("assistant"):
-                    # Tool turns do not stream: the app may run functions between model calls, so the reply comes whole.
-                    with st.spinner("Looking that up..."):
-                        try:
-                            reply, tool_log, searches, input_tokens = reply_with_tools(st.session_state.messages)
-                        except FilterStop as stop:  # a guardrail or a length limit stopped the reply: show its plain message
-                            reply, tool_log, searches, input_tokens = stop.message, [], [], 0
-                            if stop.safety:  # do not resend the stopped message, or every later turn is blocked too
-                                st.session_state.messages[-1]["content"] = "(message not kept: stopped by the safety filter)"
+                    searches, input_tokens = [], 0
+                    try:
+                        with st.spinner("Reading your message..."):
+                            card = update_card()
+                        if card and needs_emergency_reply(card, st.session_state.handled):
+                            reply = safety_and_contacts(card, text)
+                            st.markdown(reply)  # on screen before anything is written
+                            reply += "\n\n" + details_and_ticket(card, text, st.session_state.handled, st.session_state.chat_calls)
+                        else:
+                            # Tool turns do not stream: the app may run functions between model calls, so the reply comes whole.
+                            with st.spinner("Looking that up..."):
+                                reply, searches, input_tokens, st.session_state.conversation_id = reply_with_tools(
+                                    st.session_state.messages, conversation_id, st.session_state.chat_calls)
+                    except FilterStop as stop:  # a guardrail or a length limit stopped a call: show its plain message
+                        reply = stopped_reply(stop, text, st.session_state.get("card"), st.session_state.handled)
+                        if stop.safety:  # do not resend the stopped message, or every later turn is blocked too
+                            st.session_state.messages[-1]["content"] = "(message not kept: stopped by the safety filter)"
             st.session_state.messages.append({"role": "assistant", "content": reply})
             st.session_state.input_tokens.append(input_tokens)
-            st.session_state.tool_logs.append(tool_log)
+            st.session_state.tool_logs.append(st.session_state.chat_calls[calls_before:])
             st.session_state.rules_searches.append(searches)
-            try:
-                with st.spinner("Updating the ticket preview..."):
-                    card, card_tokens = fill_ticket_card(st.session_state.messages)
-                st.session_state.card = card
-                st.session_state.card_tokens = card_tokens
-                st.session_state.card_failed = False
-            except FilterStop as stop:  # the guardrail stopped the card call: keep the earlier card and say why
-                st.session_state.card_failed = True
-                st.session_state.card_note = f"The card was not updated: {stop.message}"
-            except Exception:  # the reply is kept; only the card misses this turn, and the earlier card stays
-                st.session_state.card_failed = True
-                st.session_state.card_note = None
             st.rerun()
         except Exception as error:  # keep the page running and show the problem plainly
             st.session_state.messages.pop()  # drop the unanswered message so the conversation stays in step

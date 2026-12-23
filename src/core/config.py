@@ -14,6 +14,7 @@ from dotenv import load_dotenv
 REPO_ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(REPO_ROOT / ".env")
 
+CONCIERGE_NAME = "contoso-concierge"  # the agent's name in the Foundry project (S05)
 REQUIRED = ("FOUNDRY_PROJECT_ENDPOINT", "CHAT_DEPLOYMENT")
 
 
@@ -23,7 +24,8 @@ class Settings:
     chat_deployment: str
     product_name: str
     judge_endpoint: str = ""
-    vector_store_id: str = ""  # optional: without it the chat runs without rules search
+    vector_store_id: str = ""  # the rules store that save_concierge.py puts on the agent
+    concierge_version: str = ""  # the saved agent version the chat is pinned to
 
 
 def get_settings() -> Settings:
@@ -40,6 +42,7 @@ def get_settings() -> Settings:
         product_name=os.getenv("PRODUCT_NAME", "Property Service Desk"),
         judge_endpoint=os.getenv("JUDGE_ENDPOINT", ""),
         vector_store_id="" if "<" in os.getenv("VECTOR_STORE_ID", "<") else os.environ["VECTOR_STORE_ID"],
+        concierge_version="" if "<" in os.getenv("CONCIERGE_VERSION", "<") else os.environ["CONCIERGE_VERSION"],
     )
 
 

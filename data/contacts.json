@@ -1,0 +1,9 @@
+{
+  "community_office": "000 0000 (placeholder)",
+  "security_desk": "000 0001 (placeholder)",
+  "building_manager": "000 0002 (placeholder)",
+  "police": "999",
+  "ambulance": "998",
+  "civil_defence": "997",
+  "mental_health": "800 506, 9:00 to midnight"
+}

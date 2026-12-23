@@ -32,6 +32,7 @@ class FilterStop(Exception):
         self.kind = kind
         self.message = message
         self.safety = kind in ("prompt_blocked", "reply_cut")
+        self.self_harm = message == SELF_HARM_FALLBACK  # S05: the app then adds the help line and alerts a person
 
 
 def severities(filters: list | None) -> str:
