@@ -6,22 +6,22 @@ For Claude Code in VS Code and for the AI103 Agent (Rishi's course tutor). Read 
 
 Property Service Desk (working name): an AI service desk for Contoso Living, a fictional property manager in Dubai. Residents report problems by chat, voice, call, photo or video in Arabic or English; agents triage, check the lease, raise and approve work orders, dispatch contractors and reply.
 
-It is also the capstone of Rishi's AI-103 course. Every feature exercises an exam skill. The course plan lives outside this repo in `../course/` (`SYLLABUS.md`, `CAPSTONE.md`, `EXAM_MAP.md`); read the current session's block there before building.
+It is also the capstone of Rishi's AI-103 course. Every feature exercises an exam skill. The course plan lives outside this repo in `../course/` (`PLAN.md`, `CAPSTONE.md`, `EXAM_MAP.md`), and the current lesson page is in `../lessons/`; read that page before building.
 
 ## How Rishi uses you
 
-Rishi is the product owner and solution designer; you are the developer. Each session of his course teaches one Microsoft Learn module and then applies it here. You receive one brief per session for the product change, written by the course tutor from the session's design decisions and sent by Rishi, and sometimes one follow-up brief with fixes found in his testing. The product is built from scratch from these briefs.
+Rishi is the product owner and solution designer; you are the developer. Each lesson of his course teaches one Microsoft Learn module and then applies it here. For some lessons you receive one short request for a product change, taken from the lesson page and sent by Rishi. It asks for one block of code: the same block he has just read on that page.
 
 You write all of the product code, including the AI calls: Foundry and Azure SDK clients, model and agent calls, prompts, tool schemas, retrieval, evaluations and safety settings. Rishi runs the result, tests it and tries to break it. He does not write or fill in code, and you never ask him what a line of code should be. He is learning each AI-103 concept by seeing the lines that carry it, so make those lines easy to find and easy to read.
 
 ## Rules
 
-- **Build exactly what he asked, small.** The least code that does it, about 150 lines of new code without tests unless he says otherwise. No extra options, flags, thresholds, reports or abstractions; tests only for real logic. If the request seems to need more, say so before building.
+- **Build exactly what he asked, small.** The least code that does it, about 30 lines of new code. Keep the block recognisable from the lesson page: same names, same order. No extra options, flags, thresholds, reports or abstractions; tests only for real logic. If the request seems to need more, say so before building.
 - **Use the approach he names.** If he says gpt-4.1-mini, keyless sign-in, the project endpoint or hybrid search, use exactly that; don't swap in your own preference. If his instruction leaves a real design choice open (which service, model, parameter or approach), ask him one plain question before building rather than choosing silently.
 - **Setup and Azure are his.** Never edit `.env`, create or change Azure or Foundry resources, assign roles or run `az` commands that change anything. When something is missing (an endpoint, a deployment, a role), tell him exactly what is needed and where in the portal, and wait.
 - **Tag every AI-103 concept in the code.** Directly above each piece of code that uses an exam skill, add one comment line: `# AI-103 <skill id>: <what this does and why, in plain English>`, for example `# AI-103 1.3.d: sign in with your Azure identity (no API key); the Foundry User role allows the call`. Skill IDs come from `../course/EXAM_MAP.md`. Keep each such piece in one clearly named function so it can be pointed at.
 - **Readable over clever.** Plain functions, clear names, short files. Rishi reads code at the level of "what does this function do", not line by line.
-- **Finish every change with a short plain-English summary,** about 25 lines at most. The tutor reads the repository directly, so the summary is for Rishi. Name each concept the way the session's study guide does (`../guides/`), so one idea keeps one name across the course:
+- **Finish every change with a short plain-English summary,** about 10 lines at most. The tutor reads the repository directly, so the summary is for Rishi. Name each concept the way the lesson page does (`../lessons/`), so one idea keeps one name across the course:
   1. What it does now, in two sentences a client would understand.
   2. The lines that carry each AI-103 concept: skill ID, file and function, then the lines themselves in a code block (about ten lines per concept at most).
   3. How to run it, and two or three things to try.
@@ -30,7 +30,7 @@ You write all of the product code, including the AI calls: Foundry and Azure SDK
 - Older functions keep Rishi's `Steps:`, `Decision:` and `Predict:` comments under their `# AI-103` tag; leave them as they are.
 - The app must keep running while a feature is half-built: catch errors at the UI edge and show a plain message.
 
-## Experiments (`scripts/try_*.py`)
+## Lesson scripts (`scripts/lessonNN_*.py`, and the older `scripts/try_*.py`)
 
 An experiment is a small script Rishi runs to see one AI-103 concept work on his own Foundry project, usually with the alternative beside it. The course tutor writes these files directly, together with `scripts/lab_helpers.py`. Leave them as they are unless a brief asks for a change, never import them from product code, and commit them when a brief says so. If a brief does ask you to write or fix one, keep to its shape:
 
@@ -49,7 +49,7 @@ PURPOSE: what this file does, in one sentence.
 LAYER:   one of the nine layers: Intelligence; Data/Knowledge; Context/Retrieval;
          Memory/State; Orchestration/Action; Integration/Experience;
          Evaluation/Reliability; Security/Controls; Infrastructure/Operations
-SESSION: the session that introduced it (S00 to S17)
+SESSION: the lesson that introduced it (older files say S00 to S05)
 """
 ```
 
@@ -57,7 +57,7 @@ SESSION: the session that introduced it (S00 to S17)
 
 - Python 3.13 (the Microsoft labs are tested on it; not 3.14). Streamlit for the UI. SQLite for mock systems. FastAPI only where an HTTP API is needed (OpenAPI tool, MCP over HTTP, A2A).
 - Microsoft only for AI: the Foundry SDK (`azure-ai-projects`), the OpenAI SDK against Foundry, Microsoft Agent Framework, the Azure AI service SDKs, `azure-identity`. No LangChain, LlamaIndex or other vendors' agent platforms.
-- Check current package names and APIs against the Microsoft lab for the session (linked in `../course/SYLLABUS.md`) or the official docs before writing scaffold that depends on them. Pin versions in `requirements.txt`.
+- Check current package names and APIs against the Microsoft lab for the session (linked in `../course/PLAN.md`) or the official docs before writing scaffold that depends on them. Pin versions in `requirements.txt`.
 
 ## Layout
 
