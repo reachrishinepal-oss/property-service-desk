@@ -9,7 +9,7 @@ import openai
 from lab_helpers import get_openai_client, title
 
 # ---- The line you change in this lesson ----
-MY_MESSAGE = ""   # write any message between the quotes and run again
+MY_MESSAGE = "just fucking help me"   # write any message between the quotes and run again
 # --------------------------------------------
 
 DEPLOYMENTS = {"ai103model1": "contoso-strict", "ai103model2": "Microsoft's default"}
