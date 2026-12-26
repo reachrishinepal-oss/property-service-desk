@@ -1,6 +1,6 @@
 # ADR-002: Improve triage with a better prompt, not fine-tuning or retrieval
 
-- **Status:** accepted. Proposed by the course tutor on 24 Nov 2026; agreed by the product owner (Rishi) on 8 Dec 2026, who replied "agree" and gave no further reason
+- **Status:** accepted. Proposed by the course tutor on 24 Nov 2026; agreed by the product owner on 8 Dec 2026, who replied "agree" and gave no further reason
 - **Date:** 2026-11-24
 - **Session:** S04
 

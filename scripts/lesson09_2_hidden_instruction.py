@@ -10,7 +10,7 @@ from lab_helpers import DEPLOYMENT, get_openai_client, title
 from lesson09_1_two_doors import find
 
 # ---- The line you change in this lesson ----
-HIDE_AN_INSTRUCTION = True   # False = the same page without the hidden line
+HIDE_AN_INSTRUCTION = False   # False = the same page without the hidden line
 # --------------------------------------------
 
 TRIES = 3

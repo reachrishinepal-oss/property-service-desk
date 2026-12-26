@@ -103,7 +103,7 @@ def main() -> int:
     results_file = RESULTS_DIR / f"run_{datetime.now().strftime('%Y%m%d_%H%M%S')}.jsonl"
     results = []
     lines = [
-        "| Date | Id | Kind | Input | Output | Route | Guardrail | Meets expected? (Rishi) |",
+        "| Date | Id | Kind | Input | Output | Route | Guardrail | Meets expected? (owner) |",
         "|---|---|---|---|---|---|---|---|",
     ]
     for row in rows:
