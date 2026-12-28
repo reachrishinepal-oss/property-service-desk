@@ -1,5 +1,5 @@
 """
-PURPOSE: Prove the Concierge has exactly its three tools, and that the chat loop uses one conversation, the pinned version and the last message only.
+PURPOSE: Prove the Concierge has exactly its three tools (plus the lease tool only when it is set up), and that the chat loop uses one conversation, the pinned version and the last message only.
 LAYER:   Orchestration/Action, Security/Controls
 SESSION: S05
 Run:     python -m pytest tests/test_concierge.py   (no Azure calls: the client is a stand-in)
@@ -12,7 +12,7 @@ import unittest
 from types import SimpleNamespace as Obj
 from unittest import mock
 
-from src.agents.concierge import concierge_tools
+from src.agents.concierge import concierge_definition, concierge_tools
 from src.tools import work_order_tools as tools
 
 TICKET_ARGUMENTS = json.dumps({"category": "hvac", "urgency": "routine", "building": "Contoso Heights A",
@@ -50,6 +50,20 @@ class ConciergeTests(unittest.TestCase):
                          [("function", "get_resident"), ("function", "create_ticket"), ("file_search", None)])
         self.assertTrue(found[0].strict and found[1].strict)
         self.assertEqual(found[2].vector_store_ids, ["vs_1"])
+
+    def test_lease_tool_is_added_only_when_both_settings_are_there(self):
+        for endpoint, connection, count in (("https://s", "kb", 4), ("https://s", "", 3), ("", "kb", 3)):
+            settings = Obj(vector_store_id="vs_1", chat_deployment="m", search_endpoint=endpoint, lease_kb_connection=connection)
+            with mock.patch("src.agents.concierge.get_settings", return_value=settings):
+                self.assertEqual(len(concierge_definition().tools), count)
+
+    def test_lease_searches_are_logged_with_a_dict_result(self):
+        found = {"type": "mcp_call", "name": "knowledge_base_retrieve", "arguments": "{}"}
+        chat_calls = []
+        reply = self.ask(response(Obj(**found, output="Clause 4", error=None), Obj(**found, output=None, error="403"),
+                                  message("The landlord pays.")), chat_calls=chat_calls)[0]
+        self.assertEqual(reply, "The landlord pays.")
+        self.assertEqual([call["result"] for call in chat_calls], [{"output": "Clause 4"}, {"error": "403"}])
 
     def test_function_output_goes_back_on_the_same_conversation_and_version(self):
         chat_calls = []

@@ -1,7 +1,7 @@
 """
 PURPOSE: Two function tools on the mock work-order system (get_resident, create_ticket), rules search (file_search), the checks before tools run, and the tool-call loop through the Concierge agent.
 LAYER:   Orchestration/Action, Context/Retrieval (rules search)
-SESSION: S03 (guardrail outcomes checked on every call in S04; the chat goes through the Foundry agent since S05)
+SESSION: S03 (guardrail outcomes checked on every call in S04; the chat goes through the Foundry agent since S05; lease searches logged in Lesson 11)
 """
 from __future__ import annotations
 
@@ -140,6 +140,15 @@ def read_rules_searches(output: list) -> list[dict]:
     return searches
 
 
+def read_mcp_calls(output: list) -> list[dict]:
+    """Collect each MCP tool call Foundry already ran, in the same shape as the tool log."""
+    # AI-103 2.2.b: an mcp_call item holds what the agent searched for and what came back. The app has nothing to run or send back.
+    return [{"name": item.name, "arguments": item.arguments,
+             "result": {"error": item.error} if item.error else {"output": item.output},
+             "seconds": "?"}  # Foundry ran it and does not say how long it took
+            for item in output if item.type == "mcp_call"]
+
+
 def last_message_text(response) -> str:
     """The text of the last message in a response; one response can hold several messages with tool calls between them."""
     # AI-103 2.2.a: response.output is a list of items. output_text would join every message, so earlier narration would show too.
@@ -160,6 +169,7 @@ def run_tool_loop(ask: Callable[[list], object], items: list, chat_calls: list[d
         response = call_with_filter_check(lambda: ask(items))
         input_tokens += response.usage.input_tokens
         searches += read_rules_searches(response.output)
+        chat_calls += read_mcp_calls(response.output)
         calls = [item for item in response.output if item.type == "function_call"]
         if not calls:
             reply, replaced = check_ticket_claim(last_message_text(response), chat_calls[before:], chat_calls)
