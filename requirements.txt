@@ -8,3 +8,4 @@ azure-ai-evaluation==1.18.8
 pandas==2.3.3
 pytest==9.1.1
 mcp==2.4.1
+azure-search-documents==12.1.0
