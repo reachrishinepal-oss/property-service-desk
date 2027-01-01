@@ -1,0 +1,10 @@
+{"id": 1, "building": "Contoso Gardens", "question": "Who pays if the cooling machine's main motor dies?", "clause": "contoso-gardens-4", "answer": "replace a failed compressor", "label": "AC motor failed"}
+{"id": 2, "building": "Contoso Arta and Contoso Arta 2", "question": "Can I keep a dog?", "clause": "contoso-arta-7", "answer": "Pets are not allowed", "label": "keeping a dog"}
+{"id": 3, "building": "Contoso Heights A and Contoso Heights B", "question": "How many post-dated cheques can I use for the rent?", "clause": "contoso-heights-2", "answer": "up to 4 cheques", "label": "rent cheques"}
+{"id": 4, "building": "Contoso Gardens", "question": "I found cockroaches in my kitchen. Who pays to get rid of them?", "clause": "contoso-gardens-6", "answer": "tenant pays for pest treatment", "label": "cockroaches"}
+{"id": 5, "building": "Contoso Arta and Contoso Arta 2", "question": "I need to move out before my year is over. What does it cost me?", "clause": "contoso-arta-9", "answer": "fee of one month's rent", "label": "leaving early"}
+{"id": 6, "building": "Contoso Heights A and Contoso Heights B", "question": "Can I list my flat on a holiday rental site?", "clause": "contoso-heights-10", "answer": "may not sublet", "label": "holiday rental"}
+{"id": 7, "building": "Contoso Heights A and Contoso Heights B", "question": "هل يمكنني تربية قطة في شقتي؟", "clause": "contoso-heights-7", "answer": "One cat or small dog is allowed", "label": "a cat, asked in Arabic"}
+{"id": 8, "building": "", "question": "Which lease makes me pay the first AED 750 of a repair?", "clause": "contoso-arta-5", "answer": "first AED 750", "label": "exact amount AED 750"}
+{"id": 9, "building": "Contoso Heights A and Contoso Heights B", "question": "What money do I get back when I hand in my keys?", "clause": "contoso-heights-3", "answer": "returned after the move-out inspection", "label": "money back"}
+{"id": 10, "building": "Contoso Gardens", "question": "How much warning must I give if I don't want another year?", "clause": "contoso-gardens-1", "answer": "at least 90 days", "label": "not renewing"}
