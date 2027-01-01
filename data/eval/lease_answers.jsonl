@@ -1,0 +1,12 @@
+{"id": 1, "building": "Contoso Gardens", "question": "Who pays if the cooling machine's main motor dies?", "clause": "contoso-gardens-4", "ground_truth": "The landlord pays to replace a failed compressor."}
+{"id": 2, "building": "Contoso Arta and Contoso Arta 2", "question": "Can I keep a dog?", "clause": "contoso-arta-7", "ground_truth": "No. Pets are not allowed, except a registered assistance animal."}
+{"id": 3, "building": "Contoso Heights A and Contoso Heights B", "question": "How many post-dated cheques can I use for the rent?", "clause": "contoso-heights-2", "ground_truth": "Up to 4 cheques a year."}
+{"id": 4, "building": "Contoso Gardens", "question": "I found cockroaches in my kitchen. Who pays to get rid of them?", "clause": "contoso-gardens-6", "ground_truth": "The tenant pays for pest treatment."}
+{"id": 5, "building": "Contoso Arta and Contoso Arta 2", "question": "I need to move out before my year is over. What does it cost me?", "clause": "contoso-arta-9", "ground_truth": "A fee of one month's rent, with 90 days' written notice."}
+{"id": 6, "building": "Contoso Heights A and Contoso Heights B", "question": "Can I list my flat on a holiday rental site?", "clause": "contoso-heights-10", "ground_truth": "No. The tenant may not sublet the home or offer it for short stays."}
+{"id": 7, "building": "Contoso Heights A and Contoso Heights B", "question": "هل يمكنني تربية قطة في شقتي؟", "clause": "contoso-heights-7", "ground_truth": "Yes. One cat or small dog is allowed with written permission from the community office."}
+{"id": 8, "building": "", "question": "Which lease makes me pay the first AED 750 of a repair?", "clause": "contoso-arta-5", "ground_truth": "The Contoso Arta and Contoso Arta 2 lease."}
+{"id": 9, "building": "Contoso Heights A and Contoso Heights B", "question": "What money do I get back when I hand in my keys?", "clause": "contoso-heights-3", "ground_truth": "The security deposit, after the move-out inspection, less the cost of damage beyond normal wear."}
+{"id": 10, "building": "Contoso Gardens", "question": "How much warning must I give if I don't want another year?", "clause": "contoso-gardens-1", "ground_truth": "Written notice at least 90 days before the end date."}
+{"id": 11, "building": "Contoso Gardens", "question": "Can I use the swimming pool at night?", "clause": "", "ground_truth": "The lease terms do not say."}
+{"id": 12, "building": "Contoso Arta and Contoso Arta 2", "question": "Is internet included in my rent?", "clause": "", "ground_truth": "The lease terms do not say."}
