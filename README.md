@@ -19,12 +19,14 @@ Residents report leaks, AC faults and noise through calls, chat apps, email and 
 - In progress for v0.3 (S05): the resident chat runs through a Foundry prompt agent, `contoso-concierge`, defined in code (`src/agents/concierge.py`) with three tools (get_resident, create_ticket, file_search) and pinned to one saved version. When `SEARCH_ENDPOINT` and `LEASE_KB_CONNECTION` are set as the version is saved, it also gets a lease knowledge tool: a Foundry IQ knowledge base over 30 synthetic lease clauses (`data/leases/`), with the building and clause named in the answer. Each chat is one Foundry conversation. If a reply claims a ticket that no create_ticket call returned, or the work-order system fails, the resident sees a fixed message with contact numbers instead (`src/governance/ticket_claims.py`).
 - In progress for v0.3 (S05): the ticket card is read before the agent is called. If it shows an emergency, the app answers with fixed text in a fixed order (do this now, who to call, your details, ticket number), raises the emergency ticket itself once the unit is known, and writes a simulated alert for the security desk and the building manager (`src/agents/emergency.py`). A message stopped by the safety filter also gets the contact numbers.
 - In progress for v0.3 (Lesson 16): an "Approvals" list in the sidebar (demo, no sign-in yet) shows work orders waiting for a manager, with Approve and Reject buttons. The rule is code, not a prompt: over AED 1,000, or when the resident pays (`src/governance/approval.py`). Requests come from `scripts/lesson16_2_pause_and_resume.py`; the chat does not create them yet.
+- In progress for v0.3 (Lesson 18): after the emergency check, a front desk (`src/agents/front_desk.py`) hands messages that are only about money to a billing specialist, and everything else, or anything unclear, to the Concierge. Each reply shows "Answered by" under it.
 
 ## Known limits
 
 - No sign-in: the assistant cannot tell who is asking, and the manager question box and the approval buttons are open to anyone using the app. An approval does not record who decided, or when.
 - Alerts are simulated: they are rows in the mock work-order database, and no person is contacted. The alert is sent once, so it does not carry a unit the resident gives later.
 - The security desk, community office and building manager numbers in `data/contacts.json` are placeholders.
+- The billing specialist cannot see accounts and does not notify anyone: it says the billing team will check, but no message reaches a billing team yet. That it promises no money or dates is an instruction to the model, not a check in code.
 - Emergency detection is a model classification and can be wrong in both directions (see `docs/SERVICE_CHOICES.md`).
 - The Arabic emergency lines are not reviewed by a native speaker.
 - The ticket-claim check reads English only; a false claim in Arabic is not caught.
