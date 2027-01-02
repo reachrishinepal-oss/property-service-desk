@@ -3,7 +3,7 @@ PURPOSE: The app's front door: a resident chats with the service desk, with a ti
 LAYER:   Integration/Experience
 SESSION: S00 (resident chat page and ticket preview card from S02, tool calls, rules search and the manager question from S03,
          guardrail outcomes shown as a plain fallback from S04, the chat through the Concierge agent and emergency replies from S05,
-         the approvals list from Lesson 16)
+         the approvals list from Lesson 16, the handover to the billing specialist from Lesson 18)
 Run:     streamlit run src/ui/app.py   (from the capstone folder, virtual environment active)
 """
 from __future__ import annotations
@@ -19,6 +19,7 @@ if str(REPO_ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from src.agents.emergency import details_and_ticket, needs_emergency_reply, safety_and_contacts, stopped_reply  # noqa: E402
+from src.agents.front_desk import billing_reply, choose_route  # noqa: E402
 from src.core.config import get_settings  # noqa: E402
 from src.governance import approval  # noqa: E402
 from src.governance.filter_outcomes import FilterStop  # noqa: E402
@@ -109,6 +110,8 @@ if "chat_calls" not in st.session_state:  # S05: every tool call of this chat, a
     st.session_state.conversation_id = None
 if "handled" not in st.session_state:  # S05: the emergencies this chat has already answered, one entry per hazard
     st.session_state.handled = {}
+if "answered_by" not in st.session_state:  # Lesson 18: who wrote each reply
+    st.session_state.answered_by = ["not recorded" for _ in st.session_state.input_tokens]
 
 try:
     if not get_settings().concierge_version:
@@ -163,6 +166,7 @@ with chat_column:
         with st.chat_message(message["role"]):
             st.write(message["content"])
             if message["role"] == "assistant":
+                st.caption(f"Answered by: {st.session_state.answered_by[turn]}")
                 st.caption(f"Input tokens this turn: {st.session_state.input_tokens[turn]}")
                 tools_column, rules_column = st.columns(2)
                 with tools_column:
@@ -183,7 +187,7 @@ with chat_column:
                 with st.chat_message("user"):
                     st.write(text)
                 with st.chat_message("assistant"):
-                    searches, input_tokens = [], 0
+                    searches, input_tokens, answered_by = [], 0, "the app (fixed text)"
                     try:
                         with st.spinner("Reading your message..."):
                             card = update_card()
@@ -191,17 +195,25 @@ with chat_column:
                             reply = safety_and_contacts(card, text)
                             st.markdown(reply)  # on screen before anything is written
                             reply += "\n\n" + details_and_ticket(card, text, st.session_state.handled, st.session_state.chat_calls)
-                        else:
+                        # AI-103 2.2.d: the handover: the model only names a route, and this code decides who answers.
+                        # The Concierge did not see a billing turn, so its next turn starts a new conversation from the whole chat.
+                        elif choose_route(text) == "billing":
+                            with st.spinner("Asking billing..."):
+                                reply, input_tokens = billing_reply(st.session_state.messages)
+                            answered_by = "billing"
+                        else:  # the default route
                             # Tool turns do not stream: the app may run functions between model calls, so the reply comes whole.
                             with st.spinner("Looking that up..."):
                                 reply, searches, input_tokens, st.session_state.conversation_id = reply_with_tools(
                                     st.session_state.messages, conversation_id, st.session_state.chat_calls)
+                            answered_by = "concierge"
                     except FilterStop as stop:  # a guardrail or a length limit stopped a call: show its plain message
                         reply = stopped_reply(stop, text, st.session_state.get("card"), st.session_state.handled)
                         if stop.safety:  # do not resend the stopped message, or every later turn is blocked too
                             st.session_state.messages[-1]["content"] = "(message not kept: stopped by the safety filter)"
             st.session_state.messages.append({"role": "assistant", "content": reply})
             st.session_state.input_tokens.append(input_tokens)
+            st.session_state.answered_by.append(answered_by)
             st.session_state.tool_logs.append(st.session_state.chat_calls[calls_before:])
             st.session_state.rules_searches.append(searches)
             st.rerun()
