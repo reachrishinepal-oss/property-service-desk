@@ -26,3 +26,6 @@ data/private/
 
 # Mock work-order database (created by mock_systems/work_orders.py)
 mock_systems/*.db
+
+# Saved approval requests (created by src/governance/approval.py)
+mock_systems/approvals.json

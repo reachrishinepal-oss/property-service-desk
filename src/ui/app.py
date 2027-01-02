@@ -2,7 +2,8 @@
 PURPOSE: The app's front door: a resident chats with the service desk, with a ticket preview panel beside the chat.
 LAYER:   Integration/Experience
 SESSION: S00 (resident chat page and ticket preview card from S02, tool calls, rules search and the manager question from S03,
-         guardrail outcomes shown as a plain fallback from S04, the chat through the Concierge agent and emergency replies from S05)
+         guardrail outcomes shown as a plain fallback from S04, the chat through the Concierge agent and emergency replies from S05,
+         the approvals list from Lesson 16)
 Run:     streamlit run src/ui/app.py   (from the capstone folder, virtual environment active)
 """
 from __future__ import annotations
@@ -19,6 +20,7 @@ import streamlit as st  # noqa: E402
 
 from src.agents.emergency import details_and_ticket, needs_emergency_reply, safety_and_contacts, stopped_reply  # noqa: E402
 from src.core.config import get_settings  # noqa: E402
+from src.governance import approval  # noqa: E402
 from src.governance.filter_outcomes import FilterStop  # noqa: E402
 
 from src.tools.manager_analytics import TEST_QUESTION, ask_manager_question, built_in_check  # noqa: E402
@@ -51,6 +53,27 @@ def show_rules_searches(searches: list[dict]) -> None:
             st.markdown("**Queries:** " + "; ".join(search["queries"]))
             for passage in search["passages"]:
                 st.code(f"{passage['file']}  score {passage['score']}\n{passage['text']}", wrap_lines=True)
+
+
+# AI-103 2.2.e: the workflow carries on only after a person presses a button; no model can approve a request.
+def show_approvals() -> None:
+    """List the requests waiting for a manager, each with an Approve and a Reject button."""
+    st.header("Approvals (demo, no sign-in yet)")
+    try:
+        waiting = [request for request in approval.load() if request["status"] == "waiting"]
+        if not waiting:
+            st.caption("Nothing is waiting for approval.")
+        for request in waiting:
+            st.markdown(f"**Request {request['id']}:** {request['job']}  \n"
+                        f"AED {request['estimate_aed']:,}, paid by the {request['payer']}")
+            approve_column, reject_column = st.columns(2)
+            approved = approve_column.button("Approve", key=f"approve_{request['id']}")
+            rejected = reject_column.button("Reject", key=f"reject_{request['id']}")
+            if approved or rejected:
+                approval.decide(request["id"], approved)
+                st.rerun()  # draw the list again without the decided request
+    except Exception as error:  # keep the page running and show the problem plainly
+        st.error(f"The approvals could not be shown or saved: {type(error).__name__}: {error}")
 
 
 def update_card() -> dict | None:
@@ -115,6 +138,7 @@ with st.sidebar:
             st.json(st.session_state.manager_check)
         else:
             st.caption("No built-in check for this question")
+    show_approvals()
 
 chat_column, ticket_column = st.columns([3, 1])
 
